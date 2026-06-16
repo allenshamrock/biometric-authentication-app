@@ -1,0 +1,116 @@
+# ── Environment & Secrets ──────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+*.tfvars
+*.tfvars.json
+!example.tfvars
+aws_credentials
+~/.aws/credentials
+
+# ── Terraform State & Lock Files ────────────────────────────────────────────
+terraform.tfstate
+terraform.tfstate.backup
+terraform.tfstate.*.backup
+.terraform/
+.terraform.lock.hcl
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# ── Python & Virtual Environments ──────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ── Database Files ─────────────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+biometric_auth.db
+
+# ── IDE Files ──────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.pydevproject
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# ── OS & System Files ──────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.AppleDouble
+.LSOverride
+
+# ── Build & Distribution ──────────────────────────────────────────────────
+build/
+dist/
+*.egg-info/
+./package/
+function.zip
+*.whl
+
+# ── Logs ────────────────────────────────────────────────────────────────────
+*.log
+logs/
+*.log.*
+
+# ── Node Modules (if using frontend build tools) ─────────────────────────
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# ── AWS & Deployment ──────────────────────────────────────────────────────
+.aws/
+aws_config
+*.pem
+*.ppk
+deploy-*.zip
+lambda-*.zip
+
+# ── IDE Generated Files ────────────────────────────────────────────────────
+.venv
+.env.vscode
+
+# ── Misc ────────────────────────────────────────────────────────────────────
+.cache/
+.pytest_cache/
+.coverage
+htmlcov/
+*.bak
+*.tmp
+*.temp
