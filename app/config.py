@@ -1,29 +1,40 @@
-import json, boto3
-from pydantic_settings import BasicSettings
+import json, os, boto3
+from dotenv import load_dotenv
+from pydantic_settings import BaseSettings
+
+# Force-load .env before Settings reads environment variables
+load_dotenv("app/.env")
 
 
-class Settings(BasicSettings):
-    database_url: str = ""  
+class Settings(BaseSettings):
+    database_url: str = ""
     secret_key: str = ""
-    cors_origins: str = "*"
-    aws_region: str = "*"
+    cors_origins: str = "http://localhost:5173"
+    aws_region: str = "us-east-1"
     rekognition_collection_id: str = "biometric_auth_faces"
+
+    model_config = {
+        "env_file": "app/.env",
+        "env_file_encoding": "utf-8",
+        "extra": "ignore",
+    }
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [o.strip() for o in self.cors.origins.split(",")]
+        return [o.strip() for o in self.cors_origins.split(",")]
 
-def get_settings()-> Settings:
-    """Loading secrets from AWS Secrets Manager at runtime """
-    client = boto3.client("secretsmanager", region_name="us-east-1")
 
-    try:
-        secret = client.get_secret_value(SecretId="biometric_auth/app-secrets")
-        data = json.loads(secret["SecretString"])
-        return Settings(**data)
-    except Exception:
-        return Settings()
+def get_settings() -> Settings:
+    if os.environ.get("AWS_EXECUTION_ENV"):
+        client = boto3.client("secretsmanager", region_name="us-east-1")
+        try:
+            secret = client.get_secret_value(SecretId="biometric_auth/app-secrets")
+            data = json.loads(secret["SecretString"])
+            return Settings(**data)
+        except Exception as e:
+            print(f"[WARNING] Secrets Manager failed: {e}")
 
-settings = get_settings() 
+    return Settings()
 
-     
+
+settings = get_settings()
