@@ -15,10 +15,10 @@ def verify_password(plain_password:str, hashed_password:str)->bool:
 def create_access_token(data:dict, expires_minutes:int = 60)->str:
     payload = data.copy()
     payload["exp"] = datetime.now(timezone.utc) + timedelta(minutes=expires_minutes)
-    return jwt.encode(payload, settings.secret_key, algorithms="HS256")
+    return jwt.encode(payload, settings.secret_key, algorithm="HS256")
 
 def decode_token(token:str)->dict:
     try:
-        return jwt.decode(token, settings.secret_key,algorithms=["HS256"])
+        return jwt.decode(token, settings.secret_key,algorithm=["HS256"])
     except JWTError:
         raise ValueError("Invalid or expired token")

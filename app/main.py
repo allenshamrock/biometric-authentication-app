@@ -15,7 +15,7 @@ app = FastAPI(title="Biometric Auth API")
 
 app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.cors_origins_list,
+        allow_origins=["http://localhost:5173","http://127.0.0.1:5173"],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"]
@@ -42,7 +42,7 @@ class FaceLoginRequest(BaseModel):
 
 def get_current_user(authorization: str = Header(...), db:Session = Depends(get_db))-> User:
     try:
-        token = authorization.replace("Bearer","")
+        token = authorization.replace("Bearer ","")
         payload = decode_token(token)
         user = db.query(User).filter(User.id == int(payload["sub"])).first()
         if not user:
