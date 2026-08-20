@@ -1,0 +1,5 @@
+# Copy this file to terraform.tfvars and fill in real values.
+
+db_password  = "YourStrongPasswordHere123!"
+secret_key   = "run: python3 -c \"import secrets; print(secrets.token_hex(32))\""
+cors_origins = "http://localhost:5173"   # update to CloudFront domain after first apply
