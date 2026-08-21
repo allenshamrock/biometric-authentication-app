@@ -1,4 +1,4 @@
-# ── API Gateway HTTP API ───────────────────────────────────────────────────────
+#  API Gateway HTTP API 
 # HTTP API is ~70% cheaper than REST API ($1/million vs $3.50/million requests).
 # WAF attaches to CloudFront (not here directly) — one policy covers everything.
 resource "aws_apigatewayv2_api" "main" {
@@ -17,7 +17,7 @@ resource "aws_apigatewayv2_api" "main" {
   tags = { Name = "${var.app_name}-http-api" }
 }
 
-# ── Lambda Integration ─────────────────────────────────────────────────────────
+#  Lambda Integration 
 # AWS_PROXY passes the full request to Lambda and returns its response directly.
 # payload_format_version 2.0 is required for Mangum (your Lambda adapter).
 resource "aws_apigatewayv2_integration" "lambda" {
@@ -27,7 +27,7 @@ resource "aws_apigatewayv2_integration" "lambda" {
   payload_format_version = "2.0"
 }
 
-# ── Catch-all Route ────────────────────────────────────────────────────────────
+#  Catch-all Route 
 # $default catches everything — FastAPI handles routing internally.
 # No need for individual routes per endpoint (/auth/signup, /auth/login, etc.)
 resource "aws_apigatewayv2_route" "default" {
@@ -36,7 +36,7 @@ resource "aws_apigatewayv2_route" "default" {
   target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
 }
 
-# ── Default Stage ──────────────────────────────────────────────────────────────
+#  Default Stage 
 resource "aws_apigatewayv2_stage" "default" {
   api_id      = aws_apigatewayv2_api.main.id
   name        = "$default"
@@ -66,7 +66,7 @@ resource "aws_apigatewayv2_stage" "default" {
   tags = { Name = "${var.app_name}-api-stage" }
 }
 
-# ── Lambda Permission ──────────────────────────────────────────────────────────
+#  Lambda Permission 
 # Allows API Gateway to invoke the Lambda function
 resource "aws_lambda_permission" "api_gateway" {
   statement_id  = "AllowAPIGatewayInvoke"

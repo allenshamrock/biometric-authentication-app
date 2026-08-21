@@ -16,49 +16,42 @@ terraform {
     }
   }
 
-  # Remote state — create S3 bucket + DynamoDB table manually first (see README)
   backend "s3" {
-    bucket         = "biometric-auth-tfstate"
-    key            = "biometric-auth/terraform.tfstate"
-    region         = "us-east-1"
-    dynamodb_table = "biometric-auth-tflock"
-    encrypt        = true
+    bucket       = "biometric-auth-tfstate-allen"
+    key          = "biometric-auth/terraform.tfstate"
+    region       = "us-east-1"
+    use_lockfile = true    
+    encrypt      = true
   }
 }
 
-# Default provider — all resources except WAF use this
 provider "aws" {
   region = var.aws_region
 }
 
-# WAF must be in us-east-1 when attached to CloudFront (global scope requirement)
+# WAF must be in us-east-1 when attached to CloudFront
 provider "aws" {
   alias  = "us_east_1"
   region = "us-east-1"
 }
 
-# Random suffix keeps S3 bucket names globally unique
 resource "random_id" "suffix" {
   byte_length = 4
 }
 
-# ── Rekognition Face Collection ────────────────────────────────────────────────
-# Created once. Stores face vectors for all enrolled users.
-# collection_id MUST match rekognition_collection_id in your app/config.py
+# Rekognition face collection — stores face vectors for all enrolled users
 resource "aws_rekognition_collection" "faces" {
   collection_id = var.rekognition_collection_id
   tags          = { Name = "${var.app_name}-face-collection" }
 }
 
-# ── CloudWatch Log Group for Lambda ───────────────────────────────────────────
-# Created before Lambda so retention_in_days is applied from the start
+# CloudWatch log groups — created before Lambda so retention is set from the start
 resource "aws_cloudwatch_log_group" "lambda" {
   name              = "/aws/lambda/${var.app_name}"
   retention_in_days = 30
   tags              = { Name = "${var.app_name}-lambda-logs" }
 }
 
-# ── CloudWatch Log Group for API Gateway ──────────────────────────────────────
 resource "aws_cloudwatch_log_group" "api_gateway" {
   name              = "/aws/apigateway/${var.app_name}"
   retention_in_days = 30

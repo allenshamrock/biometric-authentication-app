@@ -114,3 +114,8 @@ htmlcov/
 *.bak
 *.tmp
 *.temp
+package/
+lambda.zip
+app/package/
+app/lambda.zip
+*.zip

@@ -1,4 +1,4 @@
-# ── S3 Deployment Bucket ──────────────────────────────────────────────────────
+# S3 Deployment Bucket
 # Stores Lambda zip files. GitHub Actions uploads here on every deploy.
 resource "aws_s3_bucket" "deploy" {
   bucket = "${var.app_name}-deploy-${random_id.suffix.hex}"
@@ -18,7 +18,7 @@ resource "aws_s3_bucket_public_access_block" "deploy" {
   restrict_public_buckets = true
 }
 
-# ── Placeholder zip ───────────────────────────────────────────────────────────
+# Placeholder zip 
 # Terraform needs something to create the Lambda with.
 # GitHub Actions replaces this with real code on the first deploy.
 data "archive_file" "placeholder" {
@@ -41,7 +41,7 @@ resource "aws_s3_object" "placeholder" {
   }
 }
 
-# ── Lambda Function ────────────────────────────────────────────────────────────
+# ── Lambda Function ─
 resource "aws_lambda_function" "api" {
   function_name = var.app_name
   role          = aws_iam_role.lambda.arn

@@ -1,4 +1,4 @@
-# ── S3 Frontend Bucket ────────────────────────────────────────────────────────
+#  S3 Frontend Bucket 
 # Stores your React build output (index.html, JS, CSS, assets).
 # NOT public — only CloudFront can read it via OAC.
 resource "aws_s3_bucket" "frontend" {
@@ -14,7 +14,7 @@ resource "aws_s3_bucket_public_access_block" "frontend" {
   restrict_public_buckets = true
 }
 
-# ── Origin Access Control ─────────────────────────────────────────────────────
+#  Origin Access Control 
 # OAC lets CloudFront sign requests to S3 with SigV4.
 # S3 bucket policy only accepts requests from this distribution.
 resource "aws_cloudfront_origin_access_control" "frontend" {
@@ -25,7 +25,7 @@ resource "aws_cloudfront_origin_access_control" "frontend" {
   signing_protocol                  = "sigv4"
 }
 
-# ── S3 Bucket Policy ──────────────────────────────────────────────────────────
+# S3 Bucket Policy 
 # Explicitly allows only this CloudFront distribution to read objects.
 resource "aws_s3_bucket_policy" "frontend" {
   bucket = aws_s3_bucket.frontend.id
@@ -49,7 +49,7 @@ resource "aws_s3_bucket_policy" "frontend" {
   depends_on = [aws_cloudfront_distribution.main]
 }
 
-# ── CloudFront Distribution ───────────────────────────────────────────────────
+#  CloudFront Distribution 
 # Two origins:
 #   Origin 1 — S3 (serves index.html, JS, CSS)
 #   Origin 2 — API Gateway (routes /auth/*, /biometric/*, /users/*, /health)
@@ -63,14 +63,14 @@ resource "aws_cloudfront_distribution" "main" {
   price_class         = "PriceClass_100"   # US + Europe edge locations (cheapest)
   web_acl_id          = aws_wafv2_web_acl.main.arn
 
-  # ── Origin 1: S3 Frontend ─────────────────────────────────────────────────
+  #  Origin 1: S3 Frontend 
   origin {
     origin_id                = "s3-frontend"
     domain_name              = aws_s3_bucket.frontend.bucket_regional_domain_name
     origin_access_control_id = aws_cloudfront_origin_access_control.frontend.id
   }
 
-  # ── Origin 2: API Gateway ─────────────────────────────────────────────────
+  # Origin 2: API Gateway 
   origin {
     origin_id   = "api-gateway"
     domain_name = replace(aws_apigatewayv2_api.main.api_endpoint, "https://", "")
@@ -83,7 +83,7 @@ resource "aws_cloudfront_distribution" "main" {
     }
   }
 
-  # ── Default cache behaviour: S3 frontend ──────────────────────────────────
+  #  Default cache behaviour: S3 frontend 
   # Vite builds assets with content hashes (main.abc123.js) so long TTLs are safe.
   default_cache_behavior {
     target_origin_id       = "s3-frontend"
@@ -102,7 +102,7 @@ resource "aws_cloudfront_distribution" "main" {
     max_ttl     = 31536000   # 1 year for hashed assets
   }
 
-  # ── /auth/* → API Gateway ─────────────────────────────────────────────────
+  #  /auth/* → API Gateway
   # Covers: /auth/signup, /auth/login, /auth/biometric/enroll, /auth/biometric/login
   ordered_cache_behavior {
     path_pattern           = "/auth/*"
@@ -123,7 +123,7 @@ resource "aws_cloudfront_distribution" "main" {
     max_ttl     = 0
   }
 
-  # ── /biometric/* → API Gateway ────────────────────────────────────────────
+  #  /biometric/* → API Gateway 
   # Covers: /biometric/enrollments (list + delete)
   ordered_cache_behavior {
     path_pattern           = "/biometric/*"
@@ -144,7 +144,7 @@ resource "aws_cloudfront_distribution" "main" {
     max_ttl     = 0
   }
 
-  # ── /users/* → API Gateway ────────────────────────────────────────────────
+  #  /users/* → API Gateway 
   # Covers: /users/profile (your profile endpoint)
   ordered_cache_behavior {
     path_pattern           = "/users/*"
@@ -165,7 +165,7 @@ resource "aws_cloudfront_distribution" "main" {
     max_ttl     = 0
   }
 
-  # ── /health → API Gateway ─────────────────────────────────────────────────
+  #  /health → API Gateway 
   ordered_cache_behavior {
     path_pattern           = "/health"
     target_origin_id       = "api-gateway"

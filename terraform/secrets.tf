@@ -1,4 +1,4 @@
-# ── Secrets Manager ───────────────────────────────────────────────────────────
+# Secrets Manager 
 # All sensitive config lives here — Lambda reads them at runtime via boto3.
 # Your config.py calls get_secret_value() on these two secret IDs.
 # Never stored in Lambda env vars, never in source code.

@@ -1,4 +1,4 @@
-# ── Lambda Execution Role ──────────────────────────────────────────────────────
+#  Lambda Execution Role 
 resource "aws_iam_role" "lambda" {
   name = "${var.app_name}-lambda-role"
 
@@ -14,14 +14,14 @@ resource "aws_iam_role" "lambda" {
   tags = { Name = "${var.app_name}-lambda-role" }
 }
 
-# ── Policy 1: VPC access (create/delete ENIs for private subnet placement) ─────
+#  Policy 1: VPC access (create/delete ENIs for private subnet placement) 
 # AWS managed policy — required for Lambda to run inside a VPC
 resource "aws_iam_role_policy_attachment" "lambda_vpc" {
   role       = aws_iam_role.lambda.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
 }
 
-# ── Policy 2: Rekognition ─────────────────────────────────────────────────────
+#  Policy 2: Rekognition 
 # Scoped to your specific collection for Index/Search/Delete.
 # DetectFaces requires Resource: "*" (AWS limitation — no collection ARN supported)
 resource "aws_iam_role_policy" "lambda_rekognition" {
@@ -54,7 +54,7 @@ resource "aws_iam_role_policy" "lambda_rekognition" {
   })
 }
 
-# ── Policy 3: Secrets Manager ─────────────────────────────────────────────────
+#  Policy 3: Secrets Manager 
 # Scoped to only the two secrets this app uses
 resource "aws_iam_role_policy" "lambda_secrets" {
   name = "${var.app_name}-secrets-policy"
@@ -74,7 +74,7 @@ resource "aws_iam_role_policy" "lambda_secrets" {
   })
 }
 
-# ── Policy 4: CloudWatch Logs ──────────────────────────────────────────────────
+#  Policy 4: CloudWatch Logs
 resource "aws_iam_role_policy" "lambda_logs" {
   name = "${var.app_name}-logs-policy"
   role = aws_iam_role.lambda.id

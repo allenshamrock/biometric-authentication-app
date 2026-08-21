@@ -1,4 +1,4 @@
-# ── RDS Subnet Group ──────────────────────────────────────────────────────────
+# RDS Subnet Group 
 # RDS requires a subnet group spanning at least two AZs for Multi-AZ support
 resource "aws_db_subnet_group" "main" {
   name       = "${var.app_name}-db-subnet-group"
@@ -6,7 +6,7 @@ resource "aws_db_subnet_group" "main" {
   tags       = { Name = "${var.app_name}-db-subnet-group" }
 }
 
-# ── RDS PostgreSQL ─────────────────────────────────────────────────────────────
+#  RDS PostgreSQL 
 # Sits in private subnets — not reachable from the internet.
 # Lambda connects via its VPC config + security group rules.
 resource "aws_db_instance" "postgres" {
