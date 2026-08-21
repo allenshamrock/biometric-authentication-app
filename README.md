@@ -404,4 +404,8 @@ aws s3 rb s3://your-tfstate-bucket --force
 | `No module named pydantic_core` | Python version mismatch | Package with `--python-version 3.11` to match Lambda runtime |
 | CORS errors in browser | CloudFront domain not in `cors_origins` secret | Update `biometric-auth/app` secret with real CloudFront domain |
 | Face not detected | Poor lighting or small face | Ensure face fills at least 30% of the frame |
+<<<<<<< HEAD
 | 500 on cold start | DB connection timeout | Check VPC endpoint routing and security group rules |
+=======
+| 500 on cold start | DB connection timeout | Check VPC endpoint routing and security group rules |
+>>>>>>> 8a45687c6a791497c46d61b52aa33cbce4adbfa0

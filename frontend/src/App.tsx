@@ -19,14 +19,22 @@ export default function App() {
 
   const { videoRef, streaming, startCamera, capturePhoto } = useWebcam();
 
+  const getErrorMessage = (e: any, fallback: string): string => {
+    const detail = e.response?.data?.detail;
+    if (typeof detail === "string") return detail;
+    if (Array.isArray(detail)) return detail.map((d: any) => d.msg).join(", ");
+    return fallback;
+  };
+
   const handleSignup = async () => {
     try {
       const { data } = await authApi.signup(email, password);
       localStorage.setItem("token", data.access_token);
+      await loadProfile();
       setMessage("Signed up! Now let's enroll your face.");
       setView("enroll");
     } catch (e: any) {
-      setMessage(e.response?.data?.detail || "Signup failed");
+      setMessage(getErrorMessage(e, "Signup failed"));
     }
   };
 
@@ -37,7 +45,7 @@ export default function App() {
       await loadProfile();
       setView("dashboard");
     } catch (e: any) {
-      setMessage(e.response?.data?.detail || "Login failed");
+      setMessage(getErrorMessage(e, "Login failed"));
     }
   };
 
@@ -150,7 +158,7 @@ export default function App() {
             className="border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-100 transition"
             onClick={() => setView("home")}
           >
-             Back
+            Back
           </button>
         </div>
       )}
@@ -181,7 +189,7 @@ export default function App() {
             className="border border-gray-300 px-4 py-2 rounded-lg hover:bg-gray-100 transition"
             onClick={() => setView("home")}
           >
-             Back
+            Back
           </button>
         </div>
       )}
